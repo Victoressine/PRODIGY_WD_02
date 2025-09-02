@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch App</title>
+
+  <!-- Emoji as favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14'>⏱️</text></svg>">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Background layers for smooth sliding */
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: opacity 2s ease-in-out, transform 2s ease-in-out;
+    }
+    .bg-hidden {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    .bg-visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  </style>
+</head>
+<body class="relative flex items-center justify-center min-h-screen text-white overflow-hidden">
+
+  <!-- Background Images -->
+  <div id="bg1" class="bg-slide bg-visible" 
+       style="background-image: url('Images/Bg1.jpg');">
+  </div>
+  <div id="bg2" class="bg-slide bg-hidden" 
+       style="background-image: url('Images/Bg2.jpg');">
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 bg-black bg-opacity-70 p-6 sm:p-10 rounded-2xl shadow-2xl w-11/12 sm:w-auto text-center">
+    
+    <!-- App Title -->
+    <h1 class="text-2xl sm:text-3xl font-bold mb-6">Stopwatch Web App ⏱️</h1>
+
+    <!-- Stopwatch Display -->
+    <div id="display" class="text-4xl sm:text-5xl font-mono mb-6">00:00:00</div>
+
+    <!-- Buttons -->
+    <div class="flex flex-wrap justify-center gap-3 mb-6">
+      <button onclick="startStopwatch()" class="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-lg shadow">Start</button>
+      <button onclick="pauseStopwatch()" class="bg-yellow-500 hover:bg-yellow-600 px-5 py-2 rounded-lg shadow">Pause</button>
+      <button onclick="resetStopwatch()" class="bg-red-600 hover:bg-red-700 px-5 py-2 rounded-lg shadow">Reset</button>
+      <button onclick="lapTime()" class="bg-green-600 hover:bg-green-700 px-5 py-2 rounded-lg shadow">Lap</button>
+    </div>
+
+    <!-- Lap Times -->
+    <div id="laps" class="w-full sm:w-72 max-h-56 overflow-y-auto border border-gray-600 rounded-lg p-3 space-y-2 mx-auto"></div>
+  </div>
+
+  <script>
+    // Stopwatch variables
+    let timer;
+    let isRunning = false;
+    let seconds = 0, minutes = 0, hours = 0;
+
+    function updateDisplay() {
+      let h = hours < 10 ? "0" + hours : hours;
+      let m = minutes < 10 ? "0" + minutes : minutes;
+      let s = seconds < 10 ? "0" + seconds : seconds;
+      document.getElementById("display").textContent = `${h}:${m}:${s}`;
+    }
+
+    function startStopwatch() {
+      if (!isRunning) {
+        isRunning = true;
+        timer = setInterval(() => {
+          seconds++;
+          if (seconds === 60) { seconds = 0; minutes++; }
+          if (minutes === 60) { minutes = 0; hours++; }
+          updateDisplay();
+        }, 1000);
+      }
+    }
+
+    function pauseStopwatch() {
+      clearInterval(timer);
+      isRunning = false;
+    }
+
+    function resetStopwatch() {
+      clearInterval(timer);
+      isRunning = false;
+      seconds = 0; minutes = 0; hours = 0;
+      updateDisplay();
+      document.getElementById("laps").innerHTML = "";
+    }
+
+    function lapTime() {
+      if (isRunning) {
+        let display = document.getElementById("display").textContent;
+        let lap = document.createElement("p");
+        lap.textContent = "Lap: " + display;
+        lap.className = "bg-gray-800 px-3 py-1 rounded-md";
+        document.getElementById("laps").appendChild(lap);
+      }
+    }
+
+    // Background slide logic
+    const bg1 = document.getElementById("bg1");
+    const bg2 = document.getElementById("bg2");
+    let showFirst = true;
+
+    setInterval(() => {
+      if (showFirst) {
+        bg1.classList.remove("bg-visible");
+        bg1.classList.add("bg-hidden");
+        bg2.classList.remove("bg-hidden");
+        bg2.classList.add("bg-visible");
+      } else {
+        bg2.classList.remove("bg-visible");
+        bg2.classList.add("bg-hidden");
+        bg1.classList.remove("bg-hidden");
+        bg1.classList.add("bg-visible");
+      }
+      showFirst = !showFirst;
+    }, 30000); // 30 seconds
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
